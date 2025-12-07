@@ -287,7 +287,7 @@ export default function EconomicChart() {
           </div>
 
           {/* Chart */}
-          <div className="relative w-full overflow-x-auto">
+          <div className="relative w-full overflow-x-auto -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 px-4 sm:px-6 md:px-8 lg:px-12">
             <svg
               width="100%"
               height={svgHeight}

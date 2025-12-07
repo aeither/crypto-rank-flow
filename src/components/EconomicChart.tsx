@@ -1,4 +1,4 @@
-import { useState, useMemo, memo } from "react"
+import { useState, useMemo, memo, useEffect } from "react"
 import { cryptos } from "@/data/cryptoData"
 import { CryptoData } from "@/data/cryptoData"
 
@@ -9,7 +9,7 @@ const CryptoPath = memo(
   ({
     crypto,
     width,
-    height,
+    rankSpacing,
     isHovered,
     isOtherHovered,
     onMouseEnter,
@@ -17,18 +17,15 @@ const CryptoPath = memo(
   }: {
     crypto: CryptoData
     width: number
-    height: number
+    rankSpacing: number
     isHovered: boolean
     isOtherHovered: boolean
     onMouseEnter: () => void
     onMouseLeave: () => void
   }) => {
-    const getYPosition = (rank: number, totalRanks: number, height: number) => {
-      const spacing = height / (totalRanks + 1)
-      return spacing * rank
-    }
+    const getYPosition = (rank: number, spacing: number) => spacing * rank
 
-    const createPath = (crypto: CryptoData, width: number, height: number) => {
+    const createPath = (crypto: CryptoData, width: number, spacing: number) => {
       const points: Array<{ x: number; y: number; exists: boolean }> = []
 
       weeks.forEach((week, index) => {
@@ -36,7 +33,7 @@ const CryptoPath = memo(
         const rank = crypto.ranks[week]
 
         if (rank !== undefined) {
-          const y = getYPosition(rank, 100, height)
+          const y = getYPosition(rank, spacing)
           points.push({ x, y, exists: true })
         } else {
           points.push({ x, y: 0, exists: false })
@@ -63,7 +60,7 @@ const CryptoPath = memo(
       return path
     }
 
-    const path = useMemo(() => createPath(crypto, width, height), [crypto, width, height])
+    const path = useMemo(() => createPath(crypto, width, rankSpacing), [crypto, width, rankSpacing])
 
     return (
       <g>
@@ -101,7 +98,7 @@ const CryptoPath = memo(
           if (rank === undefined) return null
 
           const x = 150 + ((1200 - 300) / (weeks.length - 1)) * weekIndex
-          const y = 20 + getYPosition(rank, 100, height)
+          const y = 20 + getYPosition(rank, rankSpacing)
 
           const allWeeks = Object.keys(crypto.ranks)
           const firstWeek = allWeeks[0]
@@ -231,7 +228,27 @@ CryptoPath.displayName = "CryptoPath"
 export default function EconomicChart() {
   const [hoveredCrypto, setHoveredCrypto] = useState<string | null>(null)
 
-  const svgHeight = 3600
+  const maxRank = 100
+
+  const getRankSpacing = (width: number) => {
+    if (width < 640) return 28
+    if (width < 1024) return 32
+    if (width < 1440) return 36
+    return 40
+  }
+
+  const [rankSpacing, setRankSpacing] = useState(() =>
+    typeof window === "undefined" ? 32 : getRankSpacing(window.innerWidth),
+  )
+
+  const svgHeight = rankSpacing * (maxRank + 1) + 60
+
+  useEffect(() => {
+    const handleResize = () => setRankSpacing(getRankSpacing(window.innerWidth))
+    window.addEventListener("resize", handleResize)
+    return () => window.removeEventListener("resize", handleResize)
+  }, [])
+
   const svgWidth = 1200
 
   return (
@@ -275,7 +292,7 @@ export default function EconomicChart() {
               width="100%"
               height={svgHeight}
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-              preserveAspectRatio="xMidYMid meet"
+              preserveAspectRatio="none"
               className="overflow-visible min-w-[800px]"
             >
               {weeks.map((week, index) => {
@@ -299,7 +316,7 @@ export default function EconomicChart() {
                     key={crypto.id}
                     crypto={crypto}
                     width={svgWidth - 300}
-                    height={svgHeight - 40}
+                    rankSpacing={rankSpacing}
                     isHovered={isHovered}
                     isOtherHovered={!!isOtherHovered}
                     onMouseEnter={() => setHoveredCrypto(crypto.id)}

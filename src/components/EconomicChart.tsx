@@ -249,7 +249,7 @@ export default function EconomicChart() {
     return () => window.removeEventListener("resize", handleResize)
   }, [])
 
-  const svgWidth = 1200
+  const svgWidth = 1400
 
   return (
     <div className="w-full min-h-screen bg-black">
@@ -287,13 +287,13 @@ export default function EconomicChart() {
           </div>
 
           {/* Chart */}
-          <div className="relative w-full overflow-x-auto -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 px-4 sm:px-6 md:px-8 lg:px-12">
+          <div className="relative w-full overflow-x-auto -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-14">
             <svg
               width="100%"
               height={svgHeight}
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
               preserveAspectRatio="none"
-              className="overflow-visible min-w-[800px]"
+              className="overflow-visible min-w-[1400px]"
             >
               {weeks.map((week, index) => {
                 const x = 150 + ((svgWidth - 300) / (weeks.length - 1)) * index
